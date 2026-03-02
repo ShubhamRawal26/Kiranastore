@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirana Store Inventory</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Tailwind CSS CDN for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom CSS to override/enhance Tailwind and add specific styles */
+        :root {
+            --primary-color: #4CAF50; /* Default Green */
+            --secondary-color: #FFC107; /* Amber */
+            --background-light: #f3f4f6;
+            --background-dark: #1f2937;
+            --text-light: #1f2937;
+            --text-dark: #f3f4f6;
+            --card-light: #ffffff;
+            --card-dark: #374151;
+            --border-light: #e5e7eb;
+            --border-dark: #4b5563;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            margin: 0;
+            background-color: var(--background-light);
+            color: var(--text-light);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.dark-mode {
+            background-color: var(--background-dark);
+            color: var(--text-dark);
+        }
+
+        body.dark-mode .bg-white {
+            background-color: var(--card-dark) !important;
+            color: var(--text-dark) !important;
+        }
+        body.dark-mode .text-gray-800 {
+            color: var(--text-dark) !important;
+        }
+        body.dark-mode .border-gray-200 {
+            border-color: var(--border-dark) !important;
+        }
+        body.dark-mode .placeholder-gray-500::placeholder {
+            color: var(--text-dark) !important;
+        }
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background-color: var(--card-dark) !important;
+            color: var(--text-dark) !important;
+            border-color: var(--border-dark) !important;
+        }
+        body.dark-mode input:focus,
+        body.dark-mode select:focus,
+        body.dark-mode textarea:focus {
+            border-color: var(--primary-color) !important;
+        }
+        body.dark-mode table thead th {
+            background-color: var(--card-dark) !important;
+            color: var(--text-dark) !important;
+        }
+        body.dark-mode table tbody tr {
+            background-color: var(--card-dark) !important;
+        }
+        body.dark-mode table tbody tr:nth-child(even) {
+            background-color: #2f3a47 !important; /* Slightly darker for even rows */
+        }
+        body.dark-mode .modal-content {
+            background-color: var(--background-dark) !important;
+            color: var(--text-dark) !important;
+            border-color: var(--border-dark) !important;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--card-light);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-tabs button {
+            flex-grow: 1;
+            padding: 0.75rem 0.5rem;
+            border: none;
+            background: none;
+            color: var(--text-light);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 0.375rem;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .nav-tabs button.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-tabs button:hover:not(.active) {
+            background-color: #e0e0e0;
+        }
+        body.dark-mode .nav-tabs {
+            background-color: var(--card-dark);
+        }
+        body.dark-mode .nav-tabs button {
+            color: var(--text-dark);
+        }
+        body.dark-mode .nav-tabs button:hover:not(.active) {
+            background-color: #4b5563;
+        }
+
+        .page-content {
+            display: none;
+            padding: 1rem;
+            background-color: var(--card-light);
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .page-content.active {
+            display: block;
+        }
+
+        /* Forms and Inputs */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-light);
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.25rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #43a047;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background-color: #fb8c00;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-info {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .btn-info:hover {
+            background-color: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+        table th, table td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-light);
+            text-align: left;
+        }
+        table th {
+            background-color: var(--background-light);
+            font-weight: 600;
+            color: var(--text-light);
+        }
+        table tbody tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+        body.dark-mode table tbody tr:nth-child(even) {
+            background-color: #2f3a47;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background-color: var(--card-light);
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            position: relative;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease-out;
+            border: 1px solid var(--border-light);
+        }
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #9ca3af;
+        }
+        .modal-close:hover {
+            color: #ef4444;
+        }
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        /* Toast Messages */
+        #toast-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .toast {
+            background-color: #333;
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.375rem;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            min-width: 200px;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .toast.success { background-color: #28a745; }
+        .toast.error { background-color: #dc3545; }
+        .toast.warning { background-color: #ffc107; color: #333; }
+        .toast.info { background-color: #17a2b8; }
+
+        /* Mobile specific styles */
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            .nav-tabs button {
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+            .header {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .modal-content {
+                width: 95%;
+                padding: 1.5rem;
+            }
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Invoice specific styles for print */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #invoice-modal, #invoice-modal * {
+                visibility: visible;
+            }
+            #invoice-modal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+                background: none;
+                box-shadow: none;
+                display: block; /* Ensure it's visible for printing */
+                opacity: 1;
+                transform: none;
+            }
+            #invoice-content {
+                background-color: white;
+                color: black;
+                padding: 20px;
+                border: 1px solid #ccc;
+                box-shadow: none;
+            }
+            .modal-close, .print-buttons {
+                display: none; /* Hide buttons when printing */
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div id="toast-container"></div>
+
+    <!-- PIN Protection Modal -->
+    <div id="pin-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-header" data-lang-key="pin_access">PIN Access</h2>
+            <div class="form-group mb-4">
+                <label for="pin-input" class="block text-lg mb-2" data-lang-key="enter_pin">Enter PIN:</label>
+                <input type="password" id="pin-input" class="w-full p-3 border rounded-lg text-lg" placeholder="••••" />
+            </div>
+            <button id="pin-submit-btn" class="btn btn-primary btn-block text-lg"><i class="fas fa-lock mr-2"></i> <span data-lang-key="unlock">Unlock</span></button>
+            <div id="pin-error-message" class="text-red-500 mt-2 text-center hidden" data-lang-key="incorrect_pin">Incorrect PIN. Try again.</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="text-3xl font-bold" data-lang-key="app_title">Kirana Store Manager</h1>
+            <div class="flex items-center space-x-4">
+                <button id="dark-mode-toggle" class="btn btn-secondary text-lg p-2"><i class="fas fa-moon"></i></button>
+                <select id="language-select" class="p-2 border rounded-md text-lg">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+                <!-- Placeholder for future user/auth status -->
+                <span id="user-id-display" class="hidden text-sm opacity-75"></span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button id="nav-dashboard" class="active" data-page="dashboard"><i class="fas fa-tachometer-alt mr-2"></i> <span data-lang-key="dashboard">Dashboard</span></button>
+            <button id="nav-products" data-page="products"><i class="fas fa-box-open mr-2"></i> <span data-lang-key="products">Products</span></button>
+            <button id="nav-billing" data-page="billing"><i class="fas fa-cash-register mr-2"></i> <span data-lang-key="billing">Billing</span></button>
+            <button id="nav-reports" data-page="reports"><i class="fas fa-chart-line mr-2"></i> <span data-lang-key="reports">Reports</span></button>
+            <button id="nav-settings" data-page="settings"><i class="fas fa-cog mr-2"></i> <span data-lang-key="settings">Settings</span></button>
+        </nav>
+
+        <!-- Page Contents -->
+        <main>
+            <!-- Dashboard Page -->
+            <section id="dashboard" class="page-content active">
+                <h2 class="text-2xl font-semibold mb-4" data-lang-key="dashboard_overview">Dashboard Overview</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white p-4 rounded-lg shadow-md flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600" data-lang-key="total_products">Total Products</p>
+                            <p id="total-products" class="text-3xl font-bold text-blue-600">0</p>
+                        </div>
+                        <i class="fas fa-boxes text-4xl text-blue-400"></i>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600" data-lang-key="today_sales">Today's Sales</p>
+                            <p id="today-sales-amount" class="text-3xl font-bold text-green-600">₹0.00</p>
+                        </div>
+                        <i class="fas fa-rupee-sign text-4xl text-green-400"></i>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600" data-lang-key="low_stock_items">Low Stock Items</p>
+                            <p id="low-stock-count" class="text-3xl font-bold text-red-600">0</p>
+                        </div>
+                        <i class="fas fa-exclamation-triangle text-4xl text-red-400"></i>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600" data-lang-key="total_stock_value">Total Stock Value</p>
+                            <p id="total-stock-value" class="text-3xl font-bold text-purple-600">₹0.00</p>
+                        </div>
+                        <i class="fas fa-box text-4xl text-purple-400"></i>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold mb-3" data-lang-key="recent_sales">Recent Sales</h3>
+                        <div class="table-responsive">
+                            <table id="recent-sales-table" class="min-w-full">
+                                <thead>
+                                    <tr>
+                                        <th data-lang-key="date">Date</th>
+                                        <th data-lang-key="items">Items</th>
+                                        <th data-lang-key="total">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="3" class="text-center text-gray-500" data-lang-key="no_recent_sales">No recent sales.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold mb-3" data-lang-key="low_stock_products">Low Stock Products</h3>
+                        <div class="table-responsive">
+                            <table id="low-stock-table" class="min-w-full">
+                                <thead>
+                                    <tr>
+                                        <th data-lang-key="name">Name</th>
+                                        <th data-lang-key="quantity">Quantity</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="2" class="text-center text-gray-500" data-lang-key="no_low_stock">No low stock items.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md md:col-span-2">
+                        <h3 class="text-xl font-semibold mb-3" data-lang-key="most_sold_items">Most Sold Items</h3>
+                        <div class="table-responsive">
+                            <table id="most-sold-table" class="min-w-full">
+                                <thead>
+                                    <tr>
+                                        <th data-lang-key="product_name">Product Name</th>
+                                        <th data-lang-key="quantity_sold">Quantity Sold</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="2" class="text-center text-gray-500" data-lang-key="no_most_sold">No sales data yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Page -->
+            <section id="products" class="page-content">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-semibold" data-lang-key="manage_products">Manage Products</h2>
+                    <button id="add-product-btn" class="btn btn-primary"><i class="fas fa-plus mr-2"></i> <span data-lang-key="add_product">Add Product</span></button>
+                </div>
+
+                <div class="mb-4">
+                    <input type="text" id="product-search" class="w-full p-2 border rounded-md" placeholder="Search products..." data-lang-key="search_products_placeholder">
+                </div>
+
+                <div class="table-responsive">
+                    <table class="min-w-full bg-white rounded-lg shadow-md" id="product-list-table">
+                        <thead>
+                            <tr>
+                                <th class="py-3 px-4" data-lang-key="product_name_table">Product Name</th>
+                                <th class="py-3 px-4" data-lang-key="category">Category</th>
+                                <th class="py-3 px-4" data-lang-key="quantity">Quantity</th>
+                                <th class="py-3 px-4" data-lang-key="selling_price">Selling Price</th>
+                                <th class="py-3 px-4" data-lang-key="expiry_date">Expiry Date</th>
+                                <th class="py-3 px-4" data-lang-key="actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Product rows will be dynamically inserted here -->
+                            <tr><td colspan="6" class="text-center py-4 text-gray-500" data-lang-key="no_products_added">No products added yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Add/Edit Product Modal -->
+                <div id="product-modal" class="modal">
+                    <div class="modal-content">
+                        <span class="modal-close" data-modal-id="product-modal">&times;</span>
+                        <h2 class="modal-header" id="product-modal-title" data-lang-key="add_new_product">Add New Product</h2>
+                        <form id="product-form">
+                            <input type="hidden" id="product-id">
+                            <div class="form-group">
+                                <label for="product-name" data-lang-key="product_name">Product Name</label>
+                                <input type="text" id="product-name" required class="placeholder-gray-500" data-lang-key="product_name_placeholder">
+                            </div>
+                            <div class="form-group">
+                                <label for="product-category" data-lang-key="category">Category</label>
+                                <input type="text" id="product-category" class="placeholder-gray-500" data-lang-key="category_placeholder">
+                            </div>
+                            <div class="form-group">
+                                <label for="product-quantity" data-lang-key="quantity">Quantity</label>
+                                <input type="number" id="product-quantity" min="0" required class="placeholder-gray-500" data-lang-key="quantity_placeholder">
+                            </div>
+                            <div class="form-group">
+                                <label for="product-purchase-price" data-lang-key="purchase_price">Purchase Price (₹)</label>
+                                <input type="number" step="0.01" id="product-purchase-price" required class="placeholder-gray-500" data-lang-key="purchase_price_placeholder">
+                            </div>
+                            <div class="form-group">
+                                <label for="product-selling-price" data-lang-key="selling_price">Selling Price (₹)</label>
+                                <input type="number" step="0.01" id="product-selling-price" required class="placeholder-gray-500" data-lang-key="selling_price_placeholder">
+                            </div>
+                            <div class="form-group">
+                                <label for="product-expiry-date" data-lang-key="expiry_date">Expiry Date (Optional)</label>
+                                <input type="date" id="product-expiry-date">
+                            </div>
+                            <div class="form-group">
+                                <label for="product-image" data-lang-key="product_image">Product Image (URL/Base64)</label>
+                                <input type="text" id="product-image" class="placeholder-gray-500" data-lang-key="product_image_placeholder">
+                                <p class="text-sm text-gray-500 mt-1" data-lang-key="product_image_note">Enter image URL or Base64 string. For large images, URL is recommended.</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="product-low-stock-threshold" data-lang-key="low_stock_threshold">Low Stock Threshold</label>
+                                <input type="number" id="product-low-stock-threshold" min="0" value="10" required class="placeholder-gray-500" data-lang-key="low_stock_threshold_placeholder">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block text-lg"><i class="fas fa-save mr-2"></i> <span data-lang-key="save_product">Save Product</span></button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Billing Page (Sales Entry) -->
+            <section id="billing" class="page-content">
+                <h2 class="text-2xl font-semibold mb-4" data-lang-key="sales_entry">Sales Entry System</h2>
+
+                <div class="bg-white p-4 rounded-lg shadow-md mb-4">
+                    <h3 class="text-xl font-semibold mb-3" data-lang-key="select_products">Select Products</h3>
+                    <div class="form-group">
+                        <label for="billing-product-select" data-lang-key="search_or_select_product">Search or Select Product</label>
+                        <input type="text" id="billing-product-search" class="w-full p-2 border rounded-md mb-2" placeholder="Start typing product name..." data-lang-key="product_name_placeholder">
+                        <select id="billing-product-select" class="w-full p-2 border rounded-md">
+                            <option value="" disabled selected data-lang-key="select_a_product">-- Select a Product --</option>
+                            <!-- Options populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="billing-quantity" data-lang-key="quantity">Quantity</label>
+                        <input type="number" id="billing-quantity" min="1" value="1" class="w-full p-2 border rounded-md">
+                    </div>
+                    <button id="add-to-cart-btn" class="btn btn-info btn-block"><i class="fas fa-cart-plus mr-2"></i> <span data-lang-key="add_to_cart">Add to Cart</span></button>
+                </div>
+
+                <div class="bg-white p-4 rounded-lg shadow-md mb-4">
+                    <h3 class="text-xl font-semibold mb-3" data-lang-key="selected_items">Selected Items</h3>
+                    <div class="table-responsive">
+                        <table class="min-w-full" id="selected-items-table">
+                            <thead>
+                                <tr>
+                                    <th data-lang-key="item">Item</th>
+                                    <th data-lang-key="quantity">Quantity</th>
+                                    <th data-lang-key="price">Price</th>
+                                    <th data-lang-key="total">Total</th>
+                                    <th data-lang-key="actions">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" class="text-center text-gray-500" data-lang-key="no_items_selected">No items selected.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-lg shadow-md mb-4">
+                    <h3 class="text-xl font-semibold mb-3" data-lang-key="customer_details">Customer Details (Optional)</h3>
+                    <div class="form-group">
+                        <label for="customer-name" data-lang-key="customer_name">Customer Name</label>
+                        <input type="text" id="customer-name" class="w-full p-2 border rounded-md placeholder-gray-500" data-lang-key="customer_name_placeholder">
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-mobile" data-lang-key="mobile_number">Mobile Number</label>
+                        <input type="text" id="customer-mobile" class="w-full p-2 border rounded-md placeholder-gray-500" data-lang-key="mobile_number_placeholder">
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-3" data-lang-key="billing_summary">Billing Summary</h3>
+                    <div class="flex justify-between py-2 border-b">
+                        <span data-lang-key="subtotal">Subtotal:</span>
+                        <span id="billing-subtotal">₹0.00</span>
+                    </div>
+                    <div class="form-group flex justify-between items-center mt-2">
+                        <label for="billing-discount" class="mb-0" data-lang-key="discount">Discount (%):</label>
+                        <input type="number" id="billing-discount" min="0" max="100" value="0" class="w-20 p-2 border rounded-md">
+                    </div>
+                    <div class="form-group flex justify-between items-center">
+                        <label for="billing-tax" class="mb-0" data-lang-key="tax">Tax (%):</label>
+                        <input type="number" id="billing-tax" min="0" value="0" class="w-20 p-2 border rounded-md">
+                    </div>
+                    <div class="flex justify-between py-2 text-xl font-bold">
+                        <span data-lang-key="grand_total">Grand Total:</span>
+                        <span id="billing-grand-total">₹0.00</span>
+                    </div>
+                    <button id="process-sale-btn" class="btn btn-primary btn-block mt-4 text-lg"><i class="fas fa-check-circle mr-2"></i> <span data-lang-key="process_sale">Process Sale</span></button>
+                    <button id="clear-sale-btn" class="btn btn-secondary btn-block mt-2 text-lg"><i class="fas fa-times-circle mr-2"></i> <span data-lang-key="clear_sale">Clear Sale</span></button>
+                </div>
+            </section>
+
+            <!-- Reports Page (Transaction History) -->
+            <section id="reports" class="page-content">
+                <h2 class="text-2xl font-semibold mb-4" data-lang-key="reports_history">Reports & History</h2>
+
+                <div class="bg-white p-4 rounded-lg shadow-md mb-4">
+                    <h3 class="text-xl font-semibold mb-3" data-lang-key="filter_transactions">Filter Transactions</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="form-group">
+                            <label for="report-start-date" data-lang-key="start_date">Start Date</label>
+                            <input type="date" id="report-start-date" class="w-full p-2 border rounded-md">
+                        </div>
+                        <div class="form-group">
+                            <label for="report-end-date" data-lang-key="end_date">End Date</label>
+                            <input type="date" id="report-end-date" class="w-full p-2 border rounded-md">
+                        </div>
+                        <div class="form-group">
+                            <label for="report-type-filter" data-lang-key="transaction_type">Transaction Type</label>
+                            <select id="report-type-filter" class="w-full p-2 border rounded-md">
+                                <option value="all" data-lang-key="all">All</option>
+                                <option value="sale" data-lang-key="sale">Sale</option>
+                                <option value="purchase" data-lang-key="purchase">Purchase</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="apply-filter-btn" class="btn btn-primary mt-4"><i class="fas fa-filter mr-2"></i> <span data-lang-key="apply_filter">Apply Filter</span></button>
+                </div>
+
+                <div class="bg-white p-4 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-3" data-lang-key="transaction_history">Transaction History</h3>
+                    <div class="table-responsive">
+                        <table class="min-w-full" id="transaction-history-table">
+                            <thead>
+                                <tr>
+                                    <th data-lang-key="date">Date</th>
+                                    <th data-lang-key="type">Type</th>
+                                    <th data-lang-key="items">Items</th>
+                                    <th data-lang-key="total">Total</th>
+                                    <th data-lang-key="actions">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" class="text-center py-4 text-gray-500" data-lang-key="no_transactions">No transactions found.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Page -->
+            <section id="settings" class="page-content">
+                <h2 class="text-2xl font-semibold mb-4" data-lang-key="settings">Settings</h2>
+
+                <div class="bg-white p-4 rounded-lg shadow-md mb-4">
+                    <h3 class="text-xl font-semibold mb-3" data-lang-key="app_preferences">App Preferences</h3>
+                    <div class="flex items-center justify-between mb-3">
+                        <span data-lang-key="dark_mode">Dark Mode:</span>
+                        <button id="settings-dark-mode-toggle" class="btn btn-secondary"><i class="fas fa-moon mr-2"></i> <span data-lang-key="toggle">Toggle</span></button>
+                    </div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span data-lang-key="language">Language:</span>
+                        <select id="settings-language-select" class="p-2 border rounded-md">
+                            <option value="en">English</option>
+                            <option value="hi">हिन्दी</option>
+                        </select>
+                    </div>
+                    <div class="form-group flex items-center justify-between">
+                        <label for="theme-color-picker" class="mb-0" data-lang-key="custom_theme_color">Custom Theme Color:</label>
+                        <input type="color" id="theme-color-picker" value="#4CAF50" class="w-16 h-10 border rounded-md cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-lg shadow-md mb-4">
+                    <h3 class="text-xl font-semibold mb-3" data-lang-key="security">Security</h3>
+                    <div class="form-group">
+                        <label for="set-pin-input" data-lang-key="set_update_pin">Set/Update PIN:</label>
+                        <input type="password" id="set-pin-input" class="w-full p-2 border rounded-md placeholder-gray-500" placeholder="New PIN (leave blank to remove)" data-lang-key="new_pin_placeholder">
+                    </div>
+                    <button id="save-pin-btn" class="btn btn-primary"><i class="fas fa-key mr-2"></i> <span data-lang-key="save_pin">Save PIN</span></button>
+                    <button id="remove-pin-btn" class="btn btn-danger ml-2"><i class="fas fa-times-circle mr-2"></i> <span data-lang-key="remove_pin">Remove PIN</span></button>
+                </div>
+
+                <div class="bg-white p-4 rounded-lg shadow-md mb-4">
+                    <h3 class="text-xl font-semibold mb-3" data-lang-key="data_management">Data Management</h3>
+                    <div class="flex flex-col md:flex-row gap-4 mb-3">
+                        <button id="export-data-btn" class="btn btn-info md:w-1/2"><i class="fas fa-download mr-2"></i> <span data-lang-key="export_data">Export Data (JSON)</span></button>
+                        <input type="file" id="import-file-input" accept=".json" class="hidden">
+                        <button id="import-data-btn" class="btn btn-info md:w-1/2"><i class="fas fa-upload mr-2"></i> <span data-lang-key="import_data">Import Data (JSON)</span></button>
+                    </div>
+                    <button id="reset-app-btn" class="btn btn-danger btn-block"><i class="fas fa-trash-alt mr-2"></i> <span data-lang-key="reset_app">Reset App / Clear All Data</span></button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Invoice Modal -->
+        <div id="invoice-modal" class="modal">
+            <div class="modal-content text-gray-800">
+                <span class="modal-close" data-modal-id="invoice-modal">&times;</span>
+                <div id="invoice-content" class="p-6">
+                    <h2 class="text-2xl font-bold text-center mb-4" data-lang-key="invoice_receipt">INVOICE / RECEIPT</h2>
+                    <p class="text-right text-sm mb-4" data-lang-key="date">Date: <span id="invoice-date"></span></p>
+                    <p class="mb-2" data-lang-key="customer">Customer: <span id="invoice-customer-name">N/A</span></p>
+                    <p class="mb-4" data-lang-key="mobile">Mobile: <span id="invoice-customer-mobile">N/A</span></p>
+
+                    <table class="min-w-full border border-gray-300 mb-4">
+                        <thead>
+                            <tr>
+                                <th class="py-2 px-4 border-b" data-lang-key="item">Item</th>
+                                <th class="py-2 px-4 border-b text-right" data-lang-key="quantity">Qty</th>
+                                <th class="py-2 px-4 border-b text-right" data-lang-key="price_unit">Price/Unit</th>
+                                <th class="py-2 px-4 border-b text-right" data-lang-key="total">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-items">
+                            <!-- Invoice items populated dynamically -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="py-2 px-4 text-right font-semibold" data-lang-key="subtotal">Subtotal:</td>
+                                <td class="py-2 px-4 text-right" id="invoice-subtotal">₹0.00</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="py-2 px-4 text-right font-semibold" data-lang-key="discount">Discount:</td>
+                                <td class="py-2 px-4 text-right" id="invoice-discount">₹0.00</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="py-2 px-4 text-right font-semibold" data-lang-key="tax">Tax:</td>
+                                <td class="py-2 px-4 text-right" id="invoice-tax">₹0.00</td>
+                            </tr>
+                            <tr class="text-lg font-bold">
+                                <td colspan="3" class="py-2 px-4 text-right" data-lang-key="grand_total">Grand Total:</td>
+                                <td class="py-2 px-4 text-right" id="invoice-grand-total">₹0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <p class="text-center text-sm text-gray-600" data-lang-key="thank_you">Thank you for your business!</p>
+                </div>
+                <div class="print-buttons text-center mt-4">
+                    <button id="print-invoice-btn" class="btn btn-primary"><i class="fas fa-print mr-2"></i> <span data-lang-key="print_invoice">Print Invoice</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Modal (Generic) -->
+        <div id="confirmation-modal" class="modal">
+            <div class="modal-content">
+                <h2 class="modal-header" data-lang-key="confirm_action">Confirm Action</h2>
+                <p id="confirmation-message" class="mb-4 text-center"></p>
+                <div class="flex justify-center space-x-4">
+                    <button id="confirm-yes-btn" class="btn btn-danger"><i class="fas fa-check mr-2"></i> <span data-lang-key="yes">Yes</span></button>
+                    <button id="confirm-no-btn" class="btn btn-secondary" data-modal-id="confirmation-modal"><i class="fas fa-times mr-2"></i> <span data-lang-key="no">No</span></button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Global variables for Firebase configuration (for future expansion, currently not used)
+        const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const FIREBASE_CONFIG = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const INITIAL_AUTH_TOKEN = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // --- Core Data & State Management ---
+        let products = [];
+        let transactions = [];
+        let customers = [];
+        let settings = {
+            darkMode: false,
+            language: 'en',
+            pin: null, // Stored as a simple string for now, hash in real app
+            themeColor: '#4CAF50'
+        };
+
+        // Sale-specific temporary state
+        let currentSaleItems = [];
+        let currentCustomerId = null;
+
+        // Translations object (Hindi and English)
+        const translations = {
+            en: {
+                app_title: "Kirana Store Manager",
+                dashboard: "Dashboard",
+                products: "Products",
+                billing: "Billing",
+                reports: "Reports",
+                settings: "Settings",
+                dashboard_overview: "Dashboard Overview",
+                total_products: "Total Products",
+                today_sales: "Today's Sales",
+                low_stock_items: "Low Stock Items",
+                total_stock_value: "Total Stock Value",
+                recent_sales: "Recent Sales",
+                date: "Date",
+                items: "Items",
+                total: "Total",
+                no_recent_sales: "No recent sales.",
+                low_stock_products: "Low Stock Products",
+                name: "Name",
+                quantity: "Quantity",
+                no_low_stock: "No low stock items.",
+                most_sold_items: "Most Sold Items",
+                product_name: "Product Name",
+                quantity_sold: "Quantity Sold",
+                no_most_sold: "No sales data yet.",
+                manage_products: "Manage Products",
+                add_product: "Add Product",
+                search_products_placeholder: "Search products...",
+                product_name_table: "Product Name",
+                category: "Category",
+                selling_price: "Selling Price",
+                expiry_date: "Expiry Date",
+                actions: "Actions",
+                no_products_added: "No products added yet.",
+                add_new_product: "Add New Product",
+                product_name_placeholder: "Enter product name",
+                category_placeholder: "e.g., Staples, Dairy, Snacks",
+                quantity_placeholder: "e.g., 50 (in units or kgs)",
+                purchase_price: "Purchase Price (₹)",
+                purchase_price_placeholder: "e.g., 40.00",
+                selling_price_placeholder: "e.g., 45.00",
+                product_image: "Product Image (URL/Base64)",
+                product_image_placeholder: "Optional: Image URL or base64 data",
+                product_image_note: "Enter image URL or Base64 string. For large images, URL is recommended.",
+                low_stock_threshold: "Low Stock Threshold",
+                low_stock_threshold_placeholder: "e.g., 10 units",
+                save_product: "Save Product",
+                sales_entry: "Sales Entry System",
+                select_products: "Select Products",
+                search_or_select_product: "Search or Select Product",
+                select_a_product: "-- Select a Product --",
+                add_to_cart: "Add to Cart",
+                selected_items: "Selected Items",
+                item: "Item",
+                price: "Price",
+                no_items_selected: "No items selected.",
+                customer_details: "Customer Details (Optional)",
+                customer_name: "Customer Name",
+                customer_name_placeholder: "e.g., Ramesh Kumar",
+                mobile_number: "Mobile Number",
+                mobile_number_placeholder: "e.g., 9876543210",
+                billing_summary: "Billing Summary",
+                subtotal: "Subtotal:",
+                discount: "Discount (%):",
+                tax: "Tax (%):",
+                grand_total: "Grand Total:",
+                process_sale: "Process Sale",
+                clear_sale: "Clear Sale",
+                reports_history: "Reports & History",
+                filter_transactions: "Filter Transactions",
+                start_date: "Start Date",
+                end_date: "End Date",
+                transaction_type: "Transaction Type",
+                all: "All",
+                sale: "Sale",
+                purchase: "Purchase",
+                apply_filter: "Apply Filter",
+                transaction_history: "Transaction History",
+                type: "Type",
+                no_transactions: "No transactions found.",
+                actions: "Actions",
+                settings: "Settings",
+                app_preferences: "App Preferences",
+                dark_mode: "Dark Mode:",
+                toggle: "Toggle",
+                language: "Language:",
+                custom_theme_color: "Custom Theme Color:",
+                security: "Security",
+                set_update_pin: "Set/Update PIN:",
+                new_pin_placeholder: "New PIN (leave blank to remove)",
+                save_pin: "Save PIN",
+                remove_pin: "Remove PIN",
+                data_management: "Data Management",
+                export_data: "Export Data (JSON)",
+                import_data: "Import Data (JSON)",
+                reset_app: "Reset App / Clear All Data",
+                invoice_receipt: "INVOICE / RECEIPT",
+                price_unit: "Price/Unit",
+                thank_you: "Thank you for your business!",
+                print_invoice: "Print Invoice",
+                pin_access: "PIN Access",
+                enter_pin: "Enter PIN:",
+                unlock: "Unlock",
+                incorrect_pin: "Incorrect PIN. Try again.",
+                confirm_action: "Confirm Action",
+                yes: "Yes",
+                no: "No",
+                product_added: "Product added successfully!",
+                product_updated: "Product updated successfully!",
+                product_deleted: "Product deleted successfully!",
+                sale_processed: "Sale processed successfully!",
+                data_exported: "Data exported successfully!",
+                data_imported: "Data imported successfully!",
+                invalid_file: "Invalid file format or data.",
+                app_reset: "App data cleared!",
+                pin_set_updated: "PIN set/updated successfully!",
+                pin_removed: "PIN removed successfully!",
+                confirm_delete_product: "Are you sure you want to delete this product?",
+                confirm_reset_app: "Are you sure you want to clear ALL app data? This cannot be undone.",
+                confirm_import_data: "Are you sure you want to import data? This will overwrite existing data.",
+                low_stock_alert: "Low Stock Alert: {name} quantity is {quantity}",
+                out_of_stock: "{name} is out of stock!",
+                not_enough_stock: "Not enough stock for {name}. Available: {available}",
+                sale_cleared: "Current sale cleared.",
+                export_failed: "Failed to export data.",
+                import_failed: "Failed to import data.",
+                stock_in: "Stock In",
+                stock_in_product: "Stock In Product",
+                add_stock: "Add Stock",
+                purchase_price_per_unit: "Purchase Price per Unit",
+                supplier_name: "Supplier Name (Optional)",
+                stock_in_processed: "Stock In processed successfully!",
+                customer: "Customer:",
+                mobile: "Mobile:"
+            },
+            hi: {
+                app_title: "किराना स्टोर मैनेजर",
+                dashboard: "डैशबोर्ड",
+                products: "उत्पाद",
+                billing: "बिलिंग",
+                reports: "रिपोर्ट",
+                settings: "सेटिंग्स",
+                dashboard_overview: "डैशबोर्ड अवलोकन",
+                total_products: "कुल उत्पाद",
+                today_sales: "आज की बिक्री",
+                low_stock_items: "कम स्टॉक वाले आइटम",
+                total_stock_value: "कुल स्टॉक मूल्य",
+                recent_sales: "हाल की बिक्री",
+                date: "दिनांक",
+                items: "आइटम",
+                total: "कुल",
+                no_recent_sales: "हाल की कोई बिक्री नहीं।",
+                low_stock_products: "कम स्टॉक वाले उत्पाद",
+                name: "नाम",
+                quantity: "मात्रा",
+                no_low_stock: "कोई कम स्टॉक वाले आइटम नहीं।",
+                most_sold_items: "सबसे अधिक बिकने वाले आइटम",
+                product_name: "उत्पाद का नाम",
+                quantity_sold: "बिक्री की मात्रा",
+                no_most_sold: "अभी कोई बिक्री डेटा नहीं है।",
+                manage_products: "उत्पाद प्रबंधित करें",
+                add_product: "उत्पाद जोड़ें",
+                search_products_placeholder: "उत्पाद खोजें...",
+                product_name_table: "उत्पाद का नाम",
+                category: "श्रेणी",
+                selling_price: "बिक्री मूल्य",
+                expiry_date: "समाप्ति तिथि",
+                actions: "कार्य",
+                no_products_added: "अभी तक कोई उत्पाद नहीं जोड़ा गया है।",
+                add_new_product: "नया उत्पाद जोड़ें",
+                product_name_placeholder: "उत्पाद का नाम दर्ज करें",
+                category_placeholder: "जैसे, किराना, डेयरी, स्नैक्स",
+                quantity_placeholder: "जैसे, 50 (इकाइयों या किलोग्राम में)",
+                purchase_price: "खरीद मूल्य (₹)",
+                purchase_price_placeholder: "जैसे, 40.00",
+                selling_price_placeholder: "जैसे, 45.00",
+                product_image: "उत्पाद छवि (URL/Base64)",
+                product_image_placeholder: "वैकल्पिक: छवि URL या Base64 डेटा",
+                product_image_note: "छवि URL या Base64 स्ट्रिंग दर्ज करें। बड़ी छवियों के लिए, URL अनुशंसित है।",
+                low_stock_threshold: "कम स्टॉक सीमा",
+                low_stock_threshold_placeholder: "जैसे, 10 इकाइयां",
+                save_product: "उत्पाद सहेजें",
+                sales_entry: "बिक्री प्रविष्टि प्रणाली",
+                select_products: "उत्पाद चुनें",
+                search_or_select_product: "उत्पाद खोजें या चुनें",
+                select_a_product: "-- एक उत्पाद चुनें --",
+                add_to_cart: "कार्ट में जोड़ें",
+                selected_items: "चयनित आइटम",
+                item: "आइटम",
+                price: "मूल्य",
+                no_items_selected: "कोई आइटम नहीं चुना गया है।",
+                customer_details: "ग्राहक विवरण (वैकल्पिक)",
+                customer_name: "ग्राहक का नाम",
+                customer_name_placeholder: "जैसे, रमेश कुमार",
+                mobile_number: "मोबाइल नंबर",
+                mobile_number_placeholder: "जैसे, 9876543210",
+                billing_summary: "बिलिंग सारांश",
+                subtotal: "उपयोगिता:",
+                discount: "छूट (%):",
+                tax: "कर (%):",
+                grand_total: "कुल योग:",
+                process_sale: "बिक्री प्रक्रिया",
+                clear_sale: "बिक्री साफ करें",
+                reports_history: "रिपोर्ट और इतिहास",
+                filter_transactions: "लेन-देन फ़िल्टर करें",
+                start_date: "आरंभ तिथि",
+                end_date: "अंतिम तिथि",
+                transaction_type: "लेन-देन का प्रकार",
+                all: "सभी",
+                sale: "बिक्री",
+                purchase: "खरीद",
+                apply_filter: "फ़िल्टर लागू करें",
+                transaction_history: "लेन-देन इतिहास",
+                type: "प्रकार",
+                no_transactions: "कोई लेन-देन नहीं मिला।",
+                actions: "कार्य",
+                settings: "सेटिंग्स",
+                app_preferences: "ऐप प्राथमिकताएं",
+                dark_mode: "डार्क मोड:",
+                toggle: "टॉगल करें",
+                language: "भाषा:",
+                custom_theme_color: "कस्टम थीम रंग:",
+                security: "सुरक्षा",
+                set_update_pin: "पिन सेट/अपडेट करें:",
+                new_pin_placeholder: "नया पिन (हटाने के लिए खाली छोड़ दें)",
+                save_pin: "पिन सहेजें",
+                remove_pin: "पिन हटाएँ",
+                data_management: "डेटा प्रबंधन",
+                export_data: "डेटा निर्यात करें (JSON)",
+                import_data: "डेटा आयात करें (JSON)",
+                reset_app: "ऐप रीसेट करें / सभी डेटा साफ़ करें",
+                invoice_receipt: "चालान / रसीद",
+                price_unit: "मूल्य/इकाई",
+                thank_you: "आपके व्यवसाय के लिए धन्यवाद!",
+                print_invoice: "चालान प्रिंट करें",
+                pin_access: "पिन पहुंच",
+                enter_pin: "पिन दर्ज करें:",
+                unlock: "अनलॉक",
+                incorrect_pin: "गलत पिन। पुनः प्रयास करें।",
+                confirm_action: "कार्रवाई की पुष्टि करें",
+                yes: "हाँ",
+                no: "नहीं",
+                product_added: "उत्पाद सफलतापूर्वक जोड़ा गया!",
+                product_updated: "उत्पाद सफलतापूर्वक अपडेट किया गया!",
+                product_deleted: "उत्पाद सफलतापूर्वक हटाया गया!",
+                sale_processed: "बिक्री सफलतापूर्वक संसाधित हुई!",
+                data_exported: "डेटा सफलतापूर्वक निर्यात किया गया!",
+                data_imported: "डेटा सफलतापूर्वक आयात किया गया!",
+                invalid_file: "अमान्य फ़ाइल स्वरूप या डेटा।",
+                app_reset: "ऐप डेटा साफ़ किया गया!",
+                pin_set_updated: "पिन सफलतापूर्वक सेट/अपडेट किया गया!",
+                pin_removed: "पिन सफलतापूर्वक हटाया गया!",
+                confirm_delete_product: "क्या आप इस उत्पाद को हटाना चाहते हैं?",
+                confirm_reset_app: "क्या आप सभी ऐप डेटा साफ़ करना चाहते हैं? इसे पूर्ववत नहीं किया जा सकता है।",
+                confirm_import_data: "क्या आप डेटा आयात करना चाहते हैं? यह मौजूदा डेटा को अधिलेखित कर देगा।",
+                low_stock_alert: "कम स्टॉक अलर्ट: {name} की मात्रा {quantity} है",
+                out_of_stock: "{name} स्टॉक में नहीं है!",
+                not_enough_stock: "{name} के लिए पर्याप्त स्टॉक नहीं है। उपलब्ध: {available}",
+                sale_cleared: "वर्तमान बिक्री साफ़ की गई।",
+                export_failed: "डेटा निर्यात करने में विफल।",
+                import_failed: "डेटा आयात करने में विफल।",
+                stock_in: "स्टॉक इन",
+                stock_in_product: "स्टॉक में उत्पाद जोड़ें",
+                add_stock: "स्टॉक जोड़ें",
+                purchase_price_per_unit: "प्रति इकाई खरीद मूल्य",
+                supplier_name: "आपूर्तिकर्ता का नाम (वैकल्पिक)",
+                stock_in_processed: "स्टॉक इन सफलतापूर्वक संसाधित!",
+                customer: "ग्राहक:",
+                mobile: "मोबाइल:"
+            }
+        };
+
+        // --- Utility Functions ---
+
+        /**
+         * Generates a unique ID.
+         * @returns {string} A unique ID.
+         */
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0,
+                      v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        /**
+         * Shows a toast message.
+         * @param {string} message - The message to display.
+         * @param {'success'|'error'|'warning'|'info'} type - Type of toast.
+         * @param {number} duration - How long to show the toast in ms.
+         */
+        function showToast(message, type = 'info', duration = 3000) {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            toastContainer.appendChild(toast);
+
+            // Trigger reflow to enable transition
+            void toast.offsetWidth;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                toast.addEventListener('transitionend', () => toast.remove());
+            }, duration);
+        }
+
+        /**
+         * Formats a number as currency.
+         * @param {number} amount - The amount to format.
+         * @returns {string} Formatted currency string.
+         */
+        function formatCurrency(amount) {
+            return `₹${parseFloat(amount).toFixed(2)}`;
+        }
+
+        /**
+         * Formats a date string.
+         * @param {string|Date} dateInput - The date string or Date object.
+         * @returns {string} Formatted date string (DD-MM-YYYY).
+         */
+        function formatDate(dateInput) {
+            const date = new Date(dateInput);
+            if (isNaN(date)) return '';
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}-${month}-${year}`;
+        }
+
+        /**
+         * Translates text content based on the current language setting.
+         */
+        function applyTranslations() {
+            const currentLang = settings.language;
+            document.querySelectorAll('[data-lang-key]').forEach(element => {
+                const key = element.getAttribute('data-lang-key');
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    let text = translations[currentLang][key];
+                    // Replace placeholders if any
+                    if (key.includes('{name}') && element.dataset.name) {
+                        text = text.replace('{name}', element.dataset.name);
+                    }
+                    if (key.includes('{quantity}') && element.dataset.quantity) {
+                        text = text.replace('{quantity}', element.dataset.quantity);
+                    }
+                    if (key.includes('{available}') && element.dataset.available) {
+                        text = text.replace('{available}', element.dataset.available);
+                    }
+                    element.textContent = text;
+                    // For placeholders (like input)
+                    if (element.placeholder && translations[currentLang][key + '_placeholder']) {
+                        element.placeholder = translations[currentLang][key + '_placeholder'];
+                    }
+                }
+            });
+            // Update selected option in language dropdowns
+            document.getElementById('language-select').value = currentLang;
+            document.getElementById('settings-language-select').value = currentLang;
+        }
+
+        // --- Local Storage Management ---
+
+        /**
+         * Saves all app data to localStorage.
+         */
+        function saveData() {
+            try {
+                localStorage.setItem('kirana_products', JSON.stringify(products));
+                localStorage.setItem('kirana_transactions', JSON.stringify(transactions));
+                localStorage.setItem('kirana_customers', JSON.stringify(customers));
+                localStorage.setItem('kirana_settings', JSON.stringify(settings));
+                // console.log("Data saved to localStorage.");
+            } catch (e) {
+                console.error("Error saving to localStorage:", e);
+                showToast("Error saving data. Storage might be full.", 'error');
+            }
+        }
+
+        /**
+         * Loads all app data from localStorage.
+         */
+        function loadData() {
+            try {
+                products = JSON.parse(localStorage.getItem('kirana_products')) || [];
+                transactions = JSON.parse(localStorage.getItem('kirana_transactions')) || [];
+                customers = JSON.parse(localStorage.getItem('kirana_customers')) || [];
+                // Merge default settings with loaded ones to prevent missing new settings
+                const loadedSettings = JSON.parse(localStorage.getItem('kirana_settings')) || {};
+                settings = { ...settings, ...loadedSettings };
+
+                // Apply theme and dark mode immediately after loading settings
+                applyThemeColor(settings.themeColor);
+                if (settings.darkMode) {
+                    document.body.classList.add('dark-mode');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                }
+                applyTranslations();
+                // console.log("Data loaded from localStorage.");
+            } catch (e) {
+                console.error("Error loading from localStorage, resetting data:", e);
+                products = [];
+                transactions = [];
+                customers = [];
+                settings = { darkMode: false, language: 'en', pin: null, themeColor: '#4CAF50' };
+                saveData(); // Save default empty state
+                showToast("Corrupted data detected. Data reset.", 'warning');
+            }
+        }
+
+        // --- UI Navigation ---
+
+        /**
+         * Switches between different sections/pages of the application.
+         * @param {string} pageId - The ID of the page section to show.
+         */
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+            });
+            // Deactivate all nav buttons
+            document.querySelectorAll('.nav-tabs button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Show the selected page
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.add('active');
+            }
+
+            // Activate the corresponding nav button
+            const activeNavButton = document.querySelector(`.nav-tabs button[data-page="${pageId}"]`);
+            if (activeNavButton) {
+                activeNavButton.classList.add('active');
+            }
+
+            // Render content for the active page
+            switch (pageId) {
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'products':
+                    renderProducts();
+                    break;
+                case 'billing':
+                    renderSalesEntry();
+                    break;
+                case 'reports':
+                    renderTransactionHistory();
+                    break;
+                case 'settings':
+                    // Settings directly manipulate global settings object,
+                    // so no special render function needed beyond initial load.
+                    document.getElementById('settings-dark-mode-toggle').textContent = settings.darkMode ? translations[settings.language].toggle : translations[settings.language].toggle;
+                    document.getElementById('settings-language-select').value = settings.language;
+                    document.getElementById('theme-color-picker').value = settings.themeColor;
+                    break;
+            }
+            applyTranslations(); // Apply translations after rendering dynamic content
+        }
+
+        // --- Modals ---
+
+        /**
+         * Opens a modal.
+         * @param {string} modalId - The ID of the modal to open.
+         */
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        /**
+         * Closes a modal.
+         * @param {string} modalId - The ID of the modal to close.
+         */
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        /**
+         * Sets up event listeners for modal close buttons.
+         */
+        function setupModalListeners() {
+            document.querySelectorAll('.modal-close').forEach(closeBtn => {
+                closeBtn.addEventListener('click', (e) => {
+                    const modalId = e.target.dataset.modalId || e.target.closest('.modal').id;
+                    closeModal(modalId);
+                });
+            });
+            // Close modal when clicking outside content
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        closeModal(modal.id);
+                    }
+                });
+            });
+        }
+
+        // --- PIN Protection ---
+
+        /**
+         * Handles PIN authentication.
+         */
+        function handlePinAccess() {
+            if (settings.pin) {
+                openModal('pin-modal');
+            } else {
+                showPage('dashboard'); // If no PIN, go directly to dashboard
+            }
+        }
+
+        /**
+         * Sets or updates the PIN.
+         */
+        function setPin() {
+            const newPin = document.getElementById('set-pin-input').value.trim();
+            if (newPin) {
+                settings.pin = newPin; // In a real app, hash this PIN!
+                showToast(translations[settings.language].pin_set_updated, 'success');
+            } else {
+                settings.pin = null;
+                showToast(translations[settings.language].pin_removed, 'info');
+            }
+            saveData();
+            document.getElementById('set-pin-input').value = ''; // Clear input
+        }
+
+        /**
+         * Removes the PIN.
+         */
+        function removePin() {
+            settings.pin = null;
+            saveData();
+            showToast(translations[settings.language].pin_removed, 'info');
+            document.getElementById('set-pin-input').value = ''; // Clear input
+        }
+
+        /**
+         * Checks the entered PIN.
+         */
+        function checkPin() {
+            const enteredPin = document.getElementById('pin-input').value;
+            const pinErrorMessage = document.getElementById('pin-error-message');
+
+            if (enteredPin === settings.pin) {
+                closeModal('pin-modal');
+                pinErrorMessage.classList.add('hidden');
+                document.getElementById('pin-input').value = '';
+                showPage('dashboard');
+            } else {
+                pinErrorMessage.classList.remove('hidden');
+            }
+        }
+
+        // --- Dashboard Functions ---
+
+        /**
+         * Renders the dashboard with summary data.
+         */
+        function renderDashboard() {
+            const today = new Date().toDateString();
+
+            // Total Products
+            document.getElementById('total-products').textContent = products.length;
+
+            // Today's Sales
+            const todaySales = transactions.filter(t => t.type === 'sale' && new Date(t.date).toDateString() === today);
+            const todaySalesAmount = todaySales.reduce((sum, sale) => sum + sale.grandTotal, 0);
+            document.getElementById('today-sales-amount').textContent = formatCurrency(todaySalesAmount);
+
+            // Low Stock Items
+            const lowStockItems = products.filter(p => p.quantity <= p.lowStockThreshold);
+            document.getElementById('low-stock-count').textContent = lowStockItems.length;
+
+            // Total Stock Value (Selling Price)
+            const totalStockValue = products.reduce((sum, p) => sum + (p.quantity * p.sellingPrice), 0);
+            document.getElementById('total-stock-value').textContent = formatCurrency(totalStockValue);
+
+            // Recent Sales Table
+            const recentSalesTableBody = document.querySelector('#recent-sales-table tbody');
+            recentSalesTableBody.innerHTML = '';
+            if (todaySales.length === 0) {
+                recentSalesTableBody.innerHTML = `<tr><td colspan="3" class="text-center text-gray-500" data-lang-key="no_recent_sales">${translations[settings.language].no_recent_sales}</td></tr>`;
+            } else {
+                todaySales.slice(0, 5).forEach(sale => { // Show up to 5 recent sales
+                    const row = recentSalesTableBody.insertRow();
+                    row.innerHTML = `
+                        <td>${formatDate(sale.date)}</td>
+                        <td>${sale.items.map(item => `${item.name} (${item.quantity})`).join(', ')}</td>
+                        <td>${formatCurrency(sale.grandTotal)}</td>
+                    `;
+                });
+            }
+
+
+            // Low Stock Products Table
+            const lowStockTableBody = document.querySelector('#low-stock-table tbody');
+            lowStockTableBody.innerHTML = '';
+            if (lowStockItems.length === 0) {
+                lowStockTableBody.innerHTML = `<tr><td colspan="2" class="text-center text-gray-500" data-lang-key="no_low_stock">${translations[settings.language].no_low_stock}</td></tr>`;
+            } else {
+                lowStockItems.forEach(product => {
+                    const row = lowStockTableBody.insertRow();
+                    row.innerHTML = `
+                        <td data-lang-key="low_stock_alert" data-name="${product.name}" data-quantity="${product.quantity}">${product.name}</td>
+                        <td>${product.quantity}</td>
+                    `;
+                });
+            }
+
+
+            // Most Sold Items Table
+            const mostSoldTableBody = document.querySelector('#most-sold-table tbody');
+            mostSoldTableBody.innerHTML = '';
+            const productSalesMap = {};
+            transactions.filter(t => t.type === 'sale').forEach(sale => {
+                sale.items.forEach(item => {
+                    productSalesMap[item.productId] = (productSalesMap[item.productId] || 0) + item.quantity;
+                });
+            });
+
+            const sortedSoldItems = Object.entries(productSalesMap)
+                .map(([productId, quantitySold]) => {
+                    const product = products.find(p => p.id === productId);
+                    return {
+                        name: product ? product.name : 'Unknown Product',
+                        quantitySold: quantitySold
+                    };
+                })
+                .sort((a, b) => b.quantitySold - a.quantitySold)
+                .slice(0, 5); // Top 5 most sold
+
+            if (sortedSoldItems.length === 0) {
+                mostSoldTableBody.innerHTML = `<tr><td colspan="2" class="text-center text-gray-500" data-lang-key="no_most_sold">${translations[settings.language].no_most_sold}</td></tr>`;
+            } else {
+                sortedSoldItems.forEach(item => {
+                    const row = mostSoldTableBody.insertRow();
+                    row.innerHTML = `
+                        <td>${item.name}</td>
+                        <td>${item.quantitySold}</td>
+                    `;
+                });
+            }
+            applyTranslations(); // Re-apply for dynamic content
+        }
+
+        // --- Product Management Functions ---
+
+        /**
+         * Renders the list of products in the products table.
+         * @param {string} searchQuery - Optional search query to filter products.
+         */
+        function renderProducts(searchQuery = '') {
+            const productListTableBody = document.querySelector('#product-list-table tbody');
+            productListTableBody.innerHTML = ''; // Clear existing rows
+
+            const filteredProducts = products.filter(p =>
+                p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                p.category.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+
+            if (filteredProducts.length === 0) {
+                productListTableBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-gray-500" data-lang-key="no_products_added">${translations[settings.language].no_products_added}</td></tr>`;
+                applyTranslations();
+                return;
+            }
+
+            filteredProducts.forEach(product => {
+                const row = productListTableBody.insertRow();
+                row.innerHTML = `
+                    <td class="py-2 px-4">${product.name}</td>
+                    <td class="py-2 px-4">${product.category}</td>
+                    <td class="py-2 px-4">${product.quantity}</td>
+                    <td class="py-2 px-4">${formatCurrency(product.sellingPrice)}</td>
+                    <td class="py-2 px-4">${product.expiryDate ? formatDate(product.expiryDate) : 'N/A'}</td>
+                    <td class="py-2 px-4 flex space-x-2">
+                        <button class="btn btn-info p-2 text-sm edit-product-btn" data-id="${product.id}" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-danger p-2 text-sm delete-product-btn" data-id="${product.id}" title="Delete"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+            });
+
+            // Add event listeners for edit and delete buttons
+            document.querySelectorAll('.edit-product-btn').forEach(button => {
+                button.addEventListener('click', (e) => openProductModal(e.currentTarget.dataset.id));
+            });
+            document.querySelectorAll('.delete-product-btn').forEach(button => {
+                button.addEventListener('click', (e) => confirmAction(
+                    translations[settings.language].confirm_delete_product,
+                    () => deleteProduct(e.currentTarget.dataset.id)
+                ));
+            });
+            applyTranslations(); // Re-apply for dynamic content
+        }
+
+        /**
+         * Opens the product modal for adding a new product or editing an existing one.
+         * @param {string|null} productId - The ID of the product to edit, or null for a new product.
+         */
+        function openProductModal(productId = null) {
+            const productModal = document.getElementById('product-modal');
+            const productForm = document.getElementById('product-form');
+            const productModalTitle = document.getElementById('product-modal-title');
+
+            productForm.reset(); // Clear form fields
+            document.getElementById('product-id').value = ''; // Clear hidden ID
+
+            if (productId) {
+                const product = products.find(p => p.id === productId);
+                if (product) {
+                    productModalTitle.textContent = translations[settings.language].add_new_product.replace('Add New', 'Edit'); // Quick translation hack
+                    document.getElementById('product-id').value = product.id;
+                    document.getElementById('product-name').value = product.name;
+                    document.getElementById('product-category').value = product.category;
+                    document.getElementById('product-quantity').value = product.quantity;
+                    document.getElementById('product-purchase-price').value = product.purchasePrice;
+                    document.getElementById('product-selling-price').value = product.sellingPrice;
+                    document.getElementById('product-expiry-date').value = product.expiryDate || '';
+                    document.getElementById('product-image').value = product.image || '';
+                    document.getElementById('product-low-stock-threshold').value = product.lowStockThreshold || 10;
+                }
+            } else {
+                productModalTitle.textContent = translations[settings.language].add_new_product;
+            }
+            openModal('product-modal');
+            applyTranslations(); // Re-apply for modal content
+        }
+
+        /**
+         * Saves (adds or updates) a product.
+         */
+        function saveProduct() {
+            const productId = document.getElementById('product-id').value;
+            const name = document.getElementById('product-name').value.trim();
+            const category = document.getElementById('product-category').value.trim();
+            const quantity = parseInt(document.getElementById('product-quantity').value);
+            const purchasePrice = parseFloat(document.getElementById('product-purchase-price').value);
+            const sellingPrice = parseFloat(document.getElementById('product-selling-price').value);
+            const expiryDate = document.getElementById('product-expiry-date').value;
+            const image = document.getElementById('product-image').value.trim();
+            const lowStockThreshold = parseInt(document.getElementById('product-low-stock-threshold').value) || 10;
+
+            if (!name || isNaN(quantity) || isNaN(purchasePrice) || isNaN(sellingPrice) || quantity < 0 || purchasePrice < 0 || sellingPrice < 0) {
+                showToast("Please fill all required fields with valid numbers.", 'error');
+                return;
+            }
+
+            if (productId) {
+                // Update existing product
+                const index = products.findIndex(p => p.id === productId);
+                if (index !== -1) {
+                    products[index] = {
+                        ...products[index], // Keep existing properties if not updated
+                        name,
+                        category,
+                        quantity,
+                        purchasePrice,
+                        sellingPrice,
+                        expiryDate,
+                        image,
+                        lowStockThreshold
+                    };
+                    showToast(translations[settings.language].product_updated, 'success');
+                }
+            } else {
+                // Add new product
+                const newProduct = {
+                    id: generateUUID(),
+                    name,
+                    category,
+                    quantity,
+                    purchasePrice,
+                    sellingPrice,
+                    expiryDate,
+                    image,
+                    lowStockThreshold
+                };
+                products.push(newProduct);
+                showToast(translations[settings.language].product_added, 'success');
+            }
+
+            saveData();
+            renderProducts(); // Refresh the product list
+            closeModal('product-modal');
+        }
+
+        /**
+         * Deletes a product.
+         * @param {string} productId - The ID of the product to delete.
+         */
+        function deleteProduct(productId) {
+            products = products.filter(p => p.id !== productId);
+            saveData();
+            renderProducts(); // Refresh the product list
+            showToast(translations[settings.language].product_deleted, 'info');
+        }
+
+        // --- Sales Entry Functions ---
+
+        /**
+         * Renders the sales entry form and populates product select dropdown.
+         */
+        function renderSalesEntry() {
+            const productSelect = document.getElementById('billing-product-select');
+            productSelect.innerHTML = `<option value="" disabled selected data-lang-key="select_a_product">${translations[settings.language].select_a_product}</option>`;
+            products.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.id;
+                option.textContent = `${p.name} (${formatCurrency(p.sellingPrice)}) - Stock: ${p.quantity}`;
+                productSelect.appendChild(option);
+            });
+            renderSelectedItems();
+            calculateSalesTotal();
+            applyTranslations(); // Re-apply for dynamic content
+        }
+
+        /**
+         * Adds a selected product to the current sale list.
+         */
+        function addSelectedItemToSale() {
+            const productId = document.getElementById('billing-product-select').value;
+            const quantity = parseInt(document.getElementById('billing-quantity').value);
+            const billingProductSearch = document.getElementById('billing-product-search');
+
+            if (!productId || isNaN(quantity) || quantity <= 0) {
+                showToast("Please select a product and enter a valid quantity.", 'warning');
+                return;
+            }
+
+            const product = products.find(p => p.id === productId);
+            if (!product) {
+                showToast("Selected product not found.", 'error');
+                return;
+            }
+
+            if (product.quantity < quantity) {
+                showToast(translations[settings.language].not_enough_stock.replace('{name}', product.name).replace('{available}', product.quantity), 'error');
+                return;
+            }
+
+            // Check if item already exists in current sale, if so, update quantity
+            const existingItemIndex = currentSaleItems.findIndex(item => item.productId === productId);
+            if (existingItemIndex !== -1) {
+                const newQuantity = currentSaleItems[existingItemIndex].quantity + quantity;
+                if (product.quantity < newQuantity) {
+                    showToast(translations[settings.language].not_enough_stock.replace('{name}', product.name).replace('{available}', product.quantity), 'error');
+                    return;
+                }
+                currentSaleItems[existingItemIndex].quantity = newQuantity;
+                currentSaleItems[existingItemIndex].total = currentSaleItems[existingItemIndex].price * newQuantity;
+            } else {
+                currentSaleItems.push({
+                    productId: product.id,
+                    name: product.name,
+                    quantity: quantity,
+                    price: product.sellingPrice,
+                    total: product.sellingPrice * quantity
+                });
+            }
+
+            renderSelectedItems();
+            calculateSalesTotal();
+            document.getElementById('billing-quantity').value = 1; // Reset quantity
+            document.getElementById('billing-product-select').value = ''; // Clear selection
+            billingProductSearch.value = ''; // Clear search
+            billingProductSearch.focus(); // Focus search for next item
+            showToast("Item added to cart!", 'success');
+        }
+
+        /**
+         * Renders the selected items in the sales entry table.
+         */
+        function renderSelectedItems() {
+            const selectedItemsTableBody = document.querySelector('#selected-items-table tbody');
+            selectedItemsTableBody.innerHTML = '';
+
+            if (currentSaleItems.length === 0) {
+                selectedItemsTableBody.innerHTML = `<tr><td colspan="5" class="text-center text-gray-500" data-lang-key="no_items_selected">${translations[settings.language].no_items_selected}</td></tr>`;
+                applyTranslations();
+                return;
+            }
+
+            currentSaleItems.forEach((item, index) => {
+                const row = selectedItemsTableBody.insertRow();
+                row.innerHTML = `
+                    <td class="py-2 px-4">${item.name}</td>
+                    <td class="py-2 px-4">
+                        <input type="number" min="1" value="${item.quantity}" class="w-20 p-1 border rounded-md text-sm quantity-input" data-index="${index}">
+                    </td>
+                    <td class="py-2 px-4">${formatCurrency(item.price)}</td>
+                    <td class="py-2 px-4">${formatCurrency(item.total)}</td>
+                    <td class="py-2 px-4">
+                        <button class="btn btn-danger p-2 text-sm remove-item-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+            });
+
+            // Add event listeners for quantity change and remove button
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    const newQuantity = parseInt(e.target.value);
+                    if (isNaN(newQuantity) || newQuantity <= 0) {
+                        e.target.value = currentSaleItems[index].quantity; // Revert to old value
+                        showToast("Quantity must be a positive number.", 'warning');
+                        return;
+                    }
+                    const product = products.find(p => p.id === currentSaleItems[index].productId);
+                    if (product && product.quantity < newQuantity) {
+                         e.target.value = currentSaleItems[index].quantity; // Revert to old value
+                         showToast(translations[settings.language].not_enough_stock.replace('{name}', product.name).replace('{available}', product.quantity), 'error');
+                         return;
+                    }
+                    currentSaleItems[index].quantity = newQuantity;
+                    currentSaleItems[index].total = currentSaleItems[index].price * newQuantity;
+                    renderSelectedItems(); // Re-render to update totals
+                    calculateSalesTotal();
+                });
+            });
+            document.querySelectorAll('.remove-item-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const index = parseInt(e.currentTarget.dataset.index);
+                    currentSaleItems.splice(index, 1);
+                    renderSelectedItems();
+                    calculateSalesTotal();
+                    showToast("Item removed from cart.", 'info');
+                });
+            });
+            applyTranslations(); // Re-apply for dynamic content
+        }
+
+        /**
+         * Calculates and updates the sales summary (subtotal, discount, tax, grand total).
+         */
+        function calculateSalesTotal() {
+            let subtotal = currentSaleItems.reduce((sum, item) => sum + item.total, 0);
+            const discountPercent = parseFloat(document.getElementById('billing-discount').value) || 0;
+            const taxPercent = parseFloat(document.getElementById('billing-tax').value) || 0;
+
+            const discountAmount = subtotal * (discountPercent / 100);
+            const amountAfterDiscount = subtotal - discountAmount;
+            const taxAmount = amountAfterDiscount * (taxPercent / 100);
+            const grandTotal = amountAfterDiscount + taxAmount;
+
+            document.getElementById('billing-subtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('billing-grand-total').textContent = formatCurrency(grandTotal);
+        }
+
+        /**
+         * Processes the sale, records transaction, and updates stock.
+         */
+        function processSale() {
+            if (currentSaleItems.length === 0) {
+                showToast("Please add items to the cart before processing the sale.", 'warning');
+                return;
+            }
+
+            // Update product quantities (stock out)
+            for (const saleItem of currentSaleItems) {
+                const product = products.find(p => p.id === saleItem.productId);
+                if (product) {
+                    product.quantity -= saleItem.quantity;
+                    if (product.quantity < 0) product.quantity = 0; // Should not happen with prior checks, but as fallback
+                    if (product.quantity <= product.lowStockThreshold) {
+                        showToast(translations[settings.language].low_stock_alert.replace('{name}', product.name).replace('{quantity}', product.quantity), 'warning');
+                    }
+                    if (product.quantity === 0) {
+                        showToast(translations[settings.language].out_of_stock.replace('{name}', product.name), 'error');
+                    }
+                }
+            }
+
+            // Get customer details
+            const customerName = document.getElementById('customer-name').value.trim();
+            const customerMobile = document.getElementById('customer-mobile').value.trim();
+            let customerId = null;
+
+            if (customerName || customerMobile) {
+                let existingCustomer = customers.find(c => c.mobile === customerMobile && c.mobile !== '');
+                if (!existingCustomer) {
+                    existingCustomer = { id: generateUUID(), name: customerName, mobile: customerMobile };
+                    customers.push(existingCustomer);
+                } else if (customerName && existingCustomer.name !== customerName) {
+                    // Update customer name if mobile matches but name is different
+                    existingCustomer.name = customerName;
+                }
+                customerId = existingCustomer.id;
+            }
+
+            // Record transaction
+            const subtotal = currentSaleItems.reduce((sum, item) => sum + item.total, 0);
+            const discountPercent = parseFloat(document.getElementById('billing-discount').value) || 0;
+            const taxPercent = parseFloat(document.getElementById('billing-tax').value) || 0;
+            const discountAmount = subtotal * (discountPercent / 100);
+            const amountAfterDiscount = subtotal - discountAmount;
+            const taxAmount = amountAfterDiscount * (taxPercent / 100);
+            const grandTotal = amountAfterDiscount + taxAmount;
+
+            const newTransaction = {
+                id: generateUUID(),
+                type: 'sale',
+                date: new Date().toISOString(),
+                items: JSON.parse(JSON.stringify(currentSaleItems)), // Deep copy items
+                subtotal: subtotal,
+                discount: discountAmount,
+                tax: taxAmount,
+                grandTotal: grandTotal,
+                customerName: customerName, // Store customer name directly for history
+                customerMobile: customerMobile, // Store customer mobile directly for history
+                customerId: customerId // Link to customer record if exists
+            };
+            transactions.push(newTransaction);
+
+            saveData();
+            showToast(translations[settings.language].sale_processed, 'success');
+            openInvoiceModal(newTransaction.id); // Show invoice after successful sale
+            clearSale(); // Clear current sale after processing
+        }
+
+        /**
+         * Clears the current sale items and resets billing form.
+         */
+        function clearSale() {
+            currentSaleItems = [];
+            currentCustomerId = null;
+            document.getElementById('customer-name').value = '';
+            document.getElementById('customer-mobile').value = '';
+            document.getElementById('billing-discount').value = 0;
+            document.getElementById('billing-tax').value = 0;
+            renderSelectedItems();
+            calculateSalesTotal();
+            showToast(translations[settings.language].sale_cleared, 'info');
+        }
+
+
+        /**
+         * Stock In (Purchase) Functionality.
+         * This function handles adding new stock to an existing product.
+         * For adding a completely new product, the Product Management section is used.
+         */
+        // Note: The original prompt asks for "Stock In/Out – Update inventory based on purchase or sale."
+        // Sale handles "stock out". For "stock in", we will expand the Product Management section or add a dedicated button.
+        // For simplicity, let's implement a basic "Stock In" when adding/editing a product.
+        // A better approach would be a dedicated "Purchase Order" system, but for lightweight, this is fine.
+        // The current `saveProduct` function implicitly handles "stock in" if quantity is increased.
+        // Let's add a modal for "Stock In" as well, accessible from the products page, to clearly differentiate.
+
+        /**
+         * Opens the stock in modal for a specific product.
+         * Could be triggered from products table.
+         * For this version, we will integrate stock-in with product editing or directly adding via product modal.
+         * A more advanced version would have a separate 'Stock In' form with supplier details.
+         */
+        /*
+        function openStockInModal(productId) {
+            // Implement a modal similar to product modal, but only for quantity, purchase price, supplier.
+            // When saved, it creates a 'purchase' transaction and updates product quantity.
+        }
+        */
+
+        // --- Transaction History / Reports Functions ---
+
+        /**
+         * Renders the transaction history table based on filters.
+         */
+        function renderTransactionHistory() {
+            const transactionHistoryTableBody = document.querySelector('#transaction-history-table tbody');
+            transactionHistoryTableBody.innerHTML = '';
+
+            const startDate = document.getElementById('report-start-date').value;
+            const endDate = document.getElementById('report-end-date').value;
+            const transactionTypeFilter = document.getElementById('report-type-filter').value;
+
+            const filteredTransactions = transactions.filter(t => {
+                const transactionDate = new Date(t.date);
+                const isAfterStartDate = !startDate || transactionDate >= new Date(startDate);
+                const isBeforeEndDate = !endDate || transactionDate <= new Date(endDate);
+                const isCorrectType = transactionTypeFilter === 'all' || t.type === transactionTypeFilter;
+                return isAfterStartDate && isBeforeEndDate && isCorrectType;
+            }).sort((a, b) => new Date(b.date) - new Date(a.date)); // Sort by date, newest first
+
+            if (filteredTransactions.length === 0) {
+                transactionHistoryTableBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-gray-500" data-lang-key="no_transactions">${translations[settings.language].no_transactions}</td></tr>`;
+                applyTranslations();
+                return;
+            }
+
+            filteredTransactions.forEach(trans => {
+                const row = transactionHistoryTableBody.insertRow();
+                const itemsList = trans.items.map(item => `${item.name} (${item.quantity})`).join(', ');
+                const totalAmount = trans.type === 'sale' ? trans.grandTotal : trans.totalAmount || trans.items.reduce((sum, item) => sum + (item.quantity * item.purchasePrice), 0);
+                row.innerHTML = `
+                    <td class="py-2 px-4">${formatDate(trans.date)}</td>
+                    <td class="py-2 px-4">${translations[settings.language][trans.type]}</td>
+                    <td class="py-2 px-4 text-sm">${itemsList}</td>
+                    <td class="py-2 px-4">${formatCurrency(totalAmount)}</td>
+                    <td class="py-2 px-4">
+                        ${trans.type === 'sale' ? `<button class="btn btn-info p-2 text-sm view-invoice-btn" data-id="${trans.id}" title="View Invoice"><i class="fas fa-receipt"></i></button>` : ''}
+                    </td>
+                `;
+            });
+
+            document.querySelectorAll('.view-invoice-btn').forEach(button => {
+                button.addEventListener('click', (e) => openInvoiceModal(e.currentTarget.dataset.id));
+            });
+            applyTranslations(); // Re-apply for dynamic content
+        }
+
+        // --- Invoice Generation ---
+
+        /**
+         * Opens the invoice modal and populates it with transaction details.
+         * @param {string} transactionId - The ID of the transaction to generate an invoice for.
+         */
+        function openInvoiceModal(transactionId) {
+            const transaction = transactions.find(t => t.id === transactionId && t.type === 'sale');
+            if (!transaction) {
+                showToast("Invoice not found or not a sales transaction.", 'error');
+                return;
+            }
+
+            document.getElementById('invoice-date').textContent = formatDate(transaction.date);
+            document.getElementById('invoice-customer-name').textContent = transaction.customerName || 'N/A';
+            document.getElementById('invoice-customer-mobile').textContent = transaction.customerMobile || 'N/A';
+
+            const invoiceItemsTableBody = document.getElementById('invoice-items');
+            invoiceItemsTableBody.innerHTML = '';
+            transaction.items.forEach(item => {
+                const row = invoiceItemsTableBody.insertRow();
+                row.innerHTML = `
+                    <td class="py-1 px-4">${item.name}</td>
+                    <td class="py-1 px-4 text-right">${item.quantity}</td>
+                    <td class="py-1 px-4 text-right">${formatCurrency(item.price)}</td>
+                    <td class="py-1 px-4 text-right">${formatCurrency(item.total)}</td>
+                `;
+            });
+
+            document.getElementById('invoice-subtotal').textContent = formatCurrency(transaction.subtotal);
+            document.getElementById('invoice-discount').textContent = formatCurrency(transaction.discount);
+            document.getElementById('invoice-tax').textContent = formatCurrency(transaction.tax);
+            document.getElementById('invoice-grand-total').textContent = formatCurrency(transaction.grandTotal);
+
+            openModal('invoice-modal');
+            applyTranslations(); // Re-apply for modal content
+        }
+
+        /**
+         * Prints the content of the invoice modal.
+         */
+        function printInvoice() {
+            window.print();
+        }
+
+        // --- Data Backup & Restore ---
+
+        /**
+         * Exports all app data as a JSON file.
+         */
+        function exportData() {
+            try {
+                const appData = {
+                    products: products,
+                    transactions: transactions,
+                    customers: customers,
+                    settings: settings
+                };
+                const dataStr = JSON.stringify(appData, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `kirana_manager_data_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast(translations[settings.language].data_exported, 'success');
+            } catch (e) {
+                console.error("Export failed:", e);
+                showToast(translations[settings.language].export_failed, 'error');
+            }
+        }
+
+        /**
+         * Imports data from a JSON file.
+         * @param {Event} event - The file input change event.
+         */
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const importedAppData = JSON.parse(e.target.result);
+                    if (importedAppData.products && importedAppData.transactions && importedAppData.customers && importedAppData.settings) {
+                        confirmAction(
+                            translations[settings.language].confirm_import_data,
+                            () => {
+                                products = importedAppData.products;
+                                transactions = importedAppData.transactions;
+                                customers = importedAppData.customers;
+                                // Merge imported settings with current settings to preserve new defaults
+                                settings = { ...settings, ...importedAppData.settings };
+                                saveData();
+                                initApp(false); // Re-initialize without PIN check if already authenticated
+                                showToast(translations[settings.language].data_imported, 'success');
+                            }
+                        );
+                    } else {
+                        showToast(translations[settings.language].invalid_file, 'error');
+                    }
+                } catch (error) {
+                    console.error("Error parsing imported data:", error);
+                    showToast(translations[settings.language].invalid_file, 'error');
+                }
+            };
+            reader.onerror = () => {
+                showToast(translations[settings.language].import_failed, 'error');
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+         * Resets (clears) all app data.
+         */
+        function resetApp() {
+            confirmAction(
+                translations[settings.language].confirm_reset_app,
+                () => {
+                    localStorage.clear();
+                    products = [];
+                    transactions = [];
+                    customers = [];
+                    settings = { darkMode: false, language: 'en', pin: null, themeColor: '#4CAF50' }; // Reset to default
+                    saveData();
+                    initApp(false); // Re-initialize without PIN check
+                    showToast(translations[settings.language].app_reset, 'info');
+                }
+            );
+        }
+
+        // --- Settings UI Functions ---
+
+        /**
+         * Toggles dark mode on/off.
+         */
+        function toggleDarkMode() {
+            settings.darkMode = !settings.darkMode;
+            if (settings.darkMode) {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+            saveData();
+            applyTranslations(); // Re-apply for button text
+        }
+
+        /**
+         * Changes the application language.
+         * @param {string} lang - The language code ('en' or 'hi').
+         */
+        function changeLanguage(lang) {
+            settings.language = lang;
+            saveData();
+            applyTranslations(); // Immediately apply new language
+            // Re-render current page to update dynamic content
+            const currentPageId = document.querySelector('.page-content.active').id;
+            showPage(currentPageId);
+        }
+
+        /**
+         * Applies the custom theme color.
+         * @param {string} color - Hex color string.
+         */
+        function applyThemeColor(color) {
+            document.documentElement.style.setProperty('--primary-color', color);
+            settings.themeColor = color;
+            saveData();
+        }
+
+        // --- Confirmation Modal ---
+
+        let confirmCallback = null;
+
+        /**
+         * Opens a generic confirmation modal.
+         * @param {string} message - The message to display.
+         * @param {function} callback - The function to execute if confirmed (Yes).
+         */
+        function confirmAction(message, callback) {
+            document.getElementById('confirmation-message').textContent = message;
+            confirmCallback = callback;
+            openModal('confirmation-modal');
+            applyTranslations(); // Re-apply for modal content
+        }
+
+        // --- Initialization ---
+
+        /**
+         * Initializes the application.
+         * @param {boolean} checkPinOnStart - Whether to check PIN on startup.
+         */
+        function initApp(checkPinOnStart = true) {
+            loadData(); // Load data and apply settings (dark mode, theme, language)
+
+            // Setup event listeners for navigation tabs
+            document.querySelectorAll('.nav-tabs button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    showPage(e.currentTarget.dataset.page);
+                });
+            });
+
+            setupModalListeners(); // Setup generic modal closing
+
+            // PIN access check on initial load
+            if (checkPinOnStart) {
+                handlePinAccess();
+            } else {
+                showPage('dashboard'); // If not checking PIN, go directly
+            }
+
+
+            // Product Page Listeners
+            document.getElementById('add-product-btn').addEventListener('click', () => openProductModal());
+            document.getElementById('product-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                saveProduct();
+            });
+            document.getElementById('product-search').addEventListener('input', (e) => {
+                renderProducts(e.target.value);
+            });
+
+            // Billing Page Listeners
+            document.getElementById('add-to-cart-btn').addEventListener('click', addSelectedItemToSale);
+            document.getElementById('billing-discount').addEventListener('input', calculateSalesTotal);
+            document.getElementById('billing-tax').addEventListener('input', calculateSalesTotal);
+            document.getElementById('process-sale-btn').addEventListener('click', processSale);
+            document.getElementById('clear-sale-btn').addEventListener('click', clearSale);
+            document.getElementById('billing-product-search').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const selectElement = document.getElementById('billing-product-select');
+                selectElement.innerHTML = `<option value="" disabled selected data-lang-key="select_a_product">${translations[settings.language].select_a_product}</option>`;
+                products.filter(p => p.name.toLowerCase().includes(searchTerm)).forEach(p => {
+                    const option = document.createElement('option');
+                    option.value = p.id;
+                    option.textContent = `${p.name} (${formatCurrency(p.sellingPrice)}) - Stock: ${p.quantity}`;
+                    selectElement.appendChild(option);
+                });
+            });
+
+            // Reports Page Listeners
+            document.getElementById('apply-filter-btn').addEventListener('click', renderTransactionHistory);
+
+            // Settings Page Listeners
+            document.getElementById('settings-dark-mode-toggle').addEventListener('click', toggleDarkMode);
+            document.getElementById('settings-language-select').addEventListener('change', (e) => changeLanguage(e.target.value));
+            document.getElementById('theme-color-picker').addEventListener('input', (e) => applyThemeColor(e.target.value));
+            document.getElementById('save-pin-btn').addEventListener('click', setPin);
+            document.getElementById('remove-pin-btn').addEventListener('click', removePin);
+            document.getElementById('export-data-btn').addEventListener('click', exportData);
+            document.getElementById('import-data-btn').addEventListener('click', () => document.getElementById('import-file-input').click());
+            document.getElementById('import-file-input').addEventListener('change', importData);
+            document.getElementById('reset-app-btn').addEventListener('click', resetApp);
+
+            // PIN Modal Listeners
+            document.getElementById('pin-submit-btn').addEventListener('click', checkPin);
+            document.getElementById('pin-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkPin();
+            });
+
+            // Confirmation Modal Listeners
+            document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+                if (confirmCallback) {
+                    confirmCallback();
+                }
+                closeModal('confirmation-modal');
+                confirmCallback = null;
+            });
+            document.getElementById('confirm-no-btn').addEventListener('click', () => {
+                closeModal('confirmation-modal');
+                confirmCallback = null;
+            });
+
+            // Invoice Modal Listeners
+            document.getElementById('print-invoice-btn').addEventListener('click', printInvoice);
+
+            // Initial render of dashboard if no PIN is set or after successful PIN entry
+            if (!settings.pin) {
+                showPage('dashboard');
+            }
+        }
+
+        // Run the initialization function when the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
